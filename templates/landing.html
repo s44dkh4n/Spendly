@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Spendly — Personal Expense Tracker{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <span class="hero-badge"><span class="dot"></span>Free to use · No credit card needed</span>
+    <h1>Track every rupee.<br><span class="accent">Know where it goes.</span></h1>
+    <p class="hero-sub">Spendly helps you log expenses, spot patterns, and stay on budget — without the spreadsheet headache.</p>
+    <div class="hero-actions">
+        <a class="btn btn-dark" href="{{ url_for('register') }}">Create free account</a>
+        {# To change the video, replace the URL below (any YouTube link works). #}
+        <button type="button" class="btn btn-dark" id="demo-btn"
+                data-video-url="https://www.youtube.com/watch?v=jNQXAC9IVRw">See how it works</button>
+    </div>
+
+    <div class="mockup" aria-hidden="true">
+        <div class="mockup-dots"><span></span><span></span><span></span></div>
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-label">This month</div>
+                <div class="stat-value">₹18,240</div>
+                <div class="stat-note down">+12% vs last</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Budget left</div>
+                <div class="stat-value">₹6,760</div>
+                <div class="stat-note up">43% remaining</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Transactions</div>
+                <div class="stat-value">34</div>
+                <div class="stat-note">this month</div>
+            </div>
+        </div>
+        <div class="bars">
+            <div class="bar-row"><span>Food</span><div class="track"><div class="fill" style="width:78%;background:#f0a22e"></div></div></div>
+            <div class="bar-row"><span>Travel</span><div class="track"><div class="fill" style="width:38%;background:#2f7bd9"></div></div></div>
+            <div class="bar-row"><span>Bills</span><div class="track"><div class="fill" style="width:28%;background:#7c6bd6"></div></div></div>
+        </div>
+    </div>
+</section>
+
+<div class="video-modal" id="video-modal" hidden>
+    <div class="video-backdrop" data-close></div>
+    <div class="video-dialog" role="dialog" aria-modal="true" aria-label="Spendly demo video">
+        <button type="button" class="video-close" data-close aria-label="Close video">&times;</button>
+        <div class="video-frame" id="video-frame"></div>
+    </div>
+</div>
+
+<section class="features" id="features">
+    <div class="card"><h3>Categories</h3><p>Bills, Food, Health, Transport and more.</p></div>
+    <div class="card"><h3>Monthly summaries</h3><p>See how much you spent each month.</p></div>
+    <div class="card"><h3>Breakdowns</h3><p>Understand spending by category.</p></div>
+</section>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Terms and Conditions — Spendly{% endblock %}
+
+{% block content %}
+<article class="legal">
+    <h1>Terms and Conditions</h1>
+    <p class="legal-updated">Last updated: 2 December 2026</p>
+
+    <p>Welcome to Spendly. By creating an account or using Spendly (the "Service"), you agree to these Terms and Conditions. If you do not agree, please do not use the Service.</p>
+
+    <h2>1. The Service</h2>
+    <p>Spendly is a personal expense tracking tool that lets you record expenses, organise them into categories, and view monthly summaries and breakdowns. The Service is provided free of charge and no credit card is required.</p>
+
+    <h2>2. Your account</h2>
+    <ul>
+        <li>You must provide accurate information when registering.</li>
+        <li>You are responsible for keeping your password confidential and for all activity under your account.</li>
+        <li>You must be at least 18 years old, or have the consent of a parent or guardian, to use the Service.</li>
+        <li>Notify us promptly if you suspect unauthorised use of your account.</li>
+    </ul>
+
+    <h2>3. Acceptable use</h2>
+    <p>You agree not to:</p>
+    <ul>
+        <li>use the Service for any unlawful purpose;</li>
+        <li>attempt to gain unauthorised access to the Service, other accounts, or our systems;</li>
+        <li>interfere with or disrupt the Service, including by automated scraping or overloading it;</li>
+        <li>upload malicious code or content that infringes the rights of others.</li>
+    </ul>
+
+    <h2>4. Your data</h2>
+    <p>You retain ownership of the expense data you enter. You grant us a limited licence to store and process that data solely to operate the Service for you. How we handle your information is described in our <a href="{{ url_for('privacy') }}">Privacy Policy</a>.</p>
+
+    <h2>5. No financial advice</h2>
+    <p>Spendly is a record-keeping and budgeting aid. Figures, summaries and budget indicators are based on what you enter and are for information only. Nothing in the Service is financial, tax, legal or investment advice. Please verify important figures against your bank statements and records.</p>
+
+    <h2>6. Availability and changes</h2>
+    <p>We aim to keep the Service available but do not guarantee uninterrupted or error-free operation. We may modify, suspend or discontinue any part of the Service at any time. We may update these Terms from time to time; continued use after changes means you accept the updated Terms.</p>
+
+    <h2>7. Termination</h2>
+    <p>You may stop using the Service and delete your account at any time. We may suspend or terminate accounts that breach these Terms or that put the Service or other users at risk.</p>
+
+    <h2>8. Disclaimer of warranties</h2>
+    <p>The Service is provided "as is" and "as available", without warranties of any kind, whether express or implied, including fitness for a particular purpose and non-infringement.</p>
+
+    <h2>9. Limitation of liability</h2>
+    <p>To the fullest extent permitted by law, Spendly and its operators will not be liable for any indirect, incidental, special or consequential damages, or for loss of data or profits, arising from your use of the Service.</p>
+
+    <h2>10. Governing law</h2>
+    <p>These Terms are governed by the laws of India. Any disputes will be subject to the exclusive jurisdiction of the courts of India.</p>
+
+    <h2>11. Contact</h2>
+    <p>Questions about these Terms? Contact us at <a href="mailto:support@spendly.example">support@spendly.example</a>.</p>
+
+    <p class="legal-note">This is a template provided for convenience and is not legal advice. Please have it reviewed by a qualified professional before relying on it.</p>
+</article>
+{% endblock %}

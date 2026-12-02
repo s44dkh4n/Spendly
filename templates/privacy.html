@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy — Spendly{% endblock %}
+
+{% block content %}
+<article class="legal">
+    <h1>Privacy Policy</h1>
+    <p class="legal-updated">Last updated: 2 December 2026</p>
+
+    <p>Your privacy matters to us. This policy explains what information Spendly collects, how we use it, and the choices you have.</p>
+
+    <h2>1. Information we collect</h2>
+    <ul>
+        <li><strong>Account information:</strong> your name, email address and password (stored in hashed form).</li>
+        <li><strong>Expense data:</strong> the amounts, categories, dates and descriptions you enter.</li>
+        <li><strong>Technical information:</strong> basic data such as browser type, device and log information needed to keep the Service secure and working.</li>
+    </ul>
+    <p>We do not ask for your bank login details or card numbers.</p>
+
+    <h2>2. How we use your information</h2>
+    <ul>
+        <li>to create and manage your account;</li>
+        <li>to store your expenses and generate your summaries and breakdowns;</li>
+        <li>to maintain security, prevent abuse and fix problems;</li>
+        <li>to communicate with you about the Service, such as account or support messages.</li>
+    </ul>
+
+    <h2>3. Sharing of information</h2>
+    <p>We do not sell your personal information. We share it only with service providers who help us run Spendly (for example, hosting), under obligations to protect it, or where required by law or to protect rights and safety.</p>
+
+    <h2>4. Cookies</h2>
+    <p>Spendly uses essential cookies to keep you signed in and to keep the Service secure. We do not use cookies for advertising.</p>
+
+    <h2>5. Data retention</h2>
+    <p>We keep your data for as long as your account is active. If you delete your account, we will delete or anonymise your personal data within a reasonable period, except where we must retain it by law.</p>
+
+    <h2>6. Security</h2>
+    <p>We use reasonable technical and organisational measures to protect your data, including hashed passwords. No system is completely secure, so we cannot guarantee absolute security.</p>
+
+    <h2>7. Your rights</h2>
+    <p>You can access, correct or delete your information, and request a copy of your data. To do so, use your account settings where available or contact us using the details below.</p>
+
+    <h2>8. Children</h2>
+    <p>Spendly is not intended for children under 18, and we do not knowingly collect their personal information.</p>
+
+    <h2>9. Changes to this policy</h2>
+    <p>We may update this policy from time to time. We will revise the "Last updated" date above, and significant changes may be highlighted in the Service.</p>
+
+    <h2>10. Contact</h2>
+    <p>For privacy questions or requests, contact us at <a href="mailto:privacy@spendly.example">privacy@spendly.example</a>. See also our <a href="{{ url_for('terms') }}">Terms and Conditions</a>.</p>
+
+    <p class="legal-note">This is a template provided for convenience and is not legal advice. Please have it reviewed by a qualified professional before relying on it.</p>
+</article>
+{% endblock %}
