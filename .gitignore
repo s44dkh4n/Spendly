@@ -57,3 +57,7 @@ desktop.ini
 
 # --- Claude Code local settings ---
 .claude/settings.local.json
+.claude/worktrees/
+
+# --- Node (if frontend tooling is added) ---
+node_modules/
