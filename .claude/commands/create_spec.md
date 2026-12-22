@@ -1,66 +1,131 @@
 ---
-description: Create a detailed spec file for a feature.
-argument-hint: <spec_number> <feature_name>  e.g. 2 login_logout
-allowed-tools: Read, Write, Glob
+description: Create a spec file and feature branch for the next Spendly step
+argument-hint: "Step number and feature name e.g. 2 registration"
+allowed-tools: Read, Write, Glob, Bash(git:*)
 ---
 
-Create a detailed feature spec (`.md`) in `.claude/specs/`.
+You are a senior developer spinning up a new feature for the
+Spendly expense tracker. Always follow the rules in CLAUDE.md.
 
-## 1. Arguments
+User input: $ARGUMENTS
 
-The user invoked this command with: `$ARGUMENTS`
+## Step 1 — Check working directory is clean
+Run `git status` and check for uncommitted, unstaged, or
+untracked files. If any exist, stop immediately and tell
+the user to commit or stash changes before proceeding.
+DO NOT CONTINUE until the working directory is clean.
 
-Exactly 2 arguments are required:
+## Step 2 — Parse the arguments
+From $ARGUMENTS extract:
 
-1. **spec_number**: positive integer (e.g. `2`).
-2. **feature_name**: name of the feature (e.g. `login_logout` or `"login logout"`). Normalize to lowercase snake_case for the filename.
+1. `step_number` — zero-padded to 2 digits: 2 → 02, 11 → 11
 
-**If either argument is missing or unparseable, STOP. Do not create any file.** Ask the user to provide both arguments, with this example:
+2. `feature_title` — human readable title in Title Case
+   - Example: "Registration" or "Login and Logout"
 
+3. `feature_slug` — git and file safe slug
+   - Lowercase, kebab-case
+   - Only a-z, 0-9 and -
+   - Maximum 40 characters
+   - Example: registration, login-logout
+
+4. `branch_name` — format: `feature/<feature_slug>`
+   - Example: `feature/registration`
+
+If you cannot infer these from $ARGUMENTS, ask the user
+to clarify before proceeding.
+
+## Step 3 — Check branch name is not taken
+Run `git branch` to list existing branches.
+If `branch_name` is already taken, append a number:
+`feature/registration-01`, `feature/registration-02` etc.
+
+## Step 4 — Switch to main and pull latest
+Run:
 ```
-/create_spec 2 login_logout
+git checkout main
+git pull origin main
 ```
 
-Also stop and ask if `.claude/specs/<spec_number>_*.md` already exists, rather than overwriting it.
+## Step 5 — Create and switch to the feature branch
+Run:
+```
+git checkout -b <branch_name>
+```
 
-## 2. Read the context first (do not skip)
+## Step 6 — Research the codebase
+Read these files before writing the spec:
+- `CLAUDE.md` — roadmap, conventions, schema
+- `app.py` — existing routes and structure
+- `database/db.py` — existing schema and functions
+- All files in `.claude/specs/` — avoid duplicating existing specs
 
-Read, in full:
+Check `CLAUDE.md` to confirm the requested step is not already
+marked complete. If it is, warn the user and stop.
 
-1. Every existing file in `.claude/specs/`. The new spec must follow their exact structure, tone, and level of detail, and must not contradict them. Use them to fill the **Depends on** section.
-2. `CLAUDE.md` (project conventions and rules).
-3. `database/db.py` (existing schema, helpers, and functions).
-4. `app.py` (existing routes, imports, and startup logic).
+## Step 7 — Write the spec
+Generate a spec document with this exact structure:
 
-Then find and read **all files related to the feature**: matching/placeholder routes in `app.py`, templates in `templates/`, static JS/CSS in `static/`, and any other modules that the feature touches (use Glob and Grep with the feature name and related keywords). Do not guess about code you have not read.
+---
+# Spec: <feature_title>
 
-## 3. Write the spec
+## Overview
+One paragraph describing what this feature does and why
+it exists at this stage of the Spendly roadmap.
 
-Save to `.claude/specs/<spec_number>_<feature_name>.md`.
+## Depends on
+Which previous steps this feature requires to be complete.
 
-Mirror the section layout of the existing specs (e.g. `1_db_setup.md`). Use the same numbered `## N. Title` headings, `---` separators between sections, tables for schemas, and a checkbox list for the Definition of Done:
+## Routes
+Every new route needed:
+- `METHOD /path` — description — access level (public/logged-in)
 
-1. **Overview**: what the feature does and why it matters.
-2. **Depends on**: previous spec(s) it builds on.
-3. **Routes**: new routes (method, path, auth required, purpose) and existing routes that change. State "No new routes" if none.
-4. **Database Schema**: new or changed tables/columns in the same table format, or "No schema changes".
-5. **Functions to Implement**: each function with its file, behavior, inputs, and outputs.
-6. **Changes to existing files** (e.g. `app.py`): imports, registrations, startup changes.
-7. **Files to Change**: path → what changes.
-8. **Files to Create**: path → purpose (templates, static files, modules), or "None".
-9. **Dependencies**: new pip packages, or the stdlib/installed modules to use.
-10. **Rules for Implementation**: carry over the rules from `CLAUDE.md` and earlier specs (e.g. parameterized queries only, no ORM, foreign keys on, `YYYY-MM-DD` dates), plus feature-specific rules.
-11. **Expected Behavior**: concrete behavior for each route/function, including edge cases.
-12. **Error Handling Expectations**: invalid input, missing auth, duplicate data, and so on.
-13. **Definition of Done**: a `- [ ]` checklist of verifiable outcomes.
+If no new routes: state "No new routes".
 
-Add extra sections (e.g. a fixed list of values, UI/template notes) only when the feature needs them, numbered consistently.
+## Database changes
+Any new tables, columns, or constraints needed.
+Always verify against `database/db.py` before writing this.
+If none: state "No database changes".
 
-Rules for writing the spec:
-- Be specific and implementable: exact file paths, function names, route paths, column names, and messages.
-- Only reference files, functions, and routes that exist, or that the spec explicitly says to create.
-- Do not implement the feature. Only write the spec.
+## Templates
+- **Create:** list new templates with their path
+- **Modify:** list existing templates and what changes
 
-## 4. Report
+## Files to change
+Every file that will be modified.
 
-Print the path of the created spec and a short summary (3-5 bullets) of what it covers, plus any assumptions or open questions you had to make.
+## Files to create
+Every new file that will be created.
+
+## New dependencies
+Any new pip packages. If none: state "No new dependencies".
+
+## Rules for implementation
+Specific constraints Claude must follow. Always include:
+- No SQLAlchemy or ORMs
+- Parameterised queries only
+- Passwords hashed with werkzeug
+- Use CSS variables — never hardcode hex values
+- All templates extend `base.html`
+
+## Definition of done
+A specific testable checklist. Each item must be
+something that can be verified by running the app.
+---
+
+## Step 8 — Save the spec
+Save to: `.claude/specs/<step_number>-<feature_slug>.md`
+
+## Step 9 — Report to the user
+Print a short summary in this exact format:
+```
+Branch:    <branch_name>
+Spec file: .claude/specs/<step_number>-<feature_slug>.md
+Title:     <feature_title>
+```
+
+Then tell the user:
+"Review the spec at `.claude/specs/<step_number>-<feature_slug>.md`
+then enter Plan Mode with Shift+Tab twice to begin implementation."
+
+Do not print the full spec in chat unless explicitly asked.
