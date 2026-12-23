@@ -1,0 +1,119 @@
+/* Spendly shared components. Merge into static/css/style.css, replacing rules with the
+   same selector. Uses only variables from tokens.css. */
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: var(--font);
+    font-size: var(--text-md);
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--bg);
+}
+
+h1, h2, h3 { line-height: 1.15; margin: 0 0 var(--space-3); font-weight: 700; }
+h1 { font-size: var(--text-xl); font-stretch: 112%; }
+h2 { font-size: var(--text-lg); }
+h3 { font-size: var(--text-md); }
+
+a { color: var(--primary); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+main { min-height: 70vh; padding: var(--space-6) var(--space-4); }
+.page { max-width: 960px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.page-narrow { max-width: 460px; }
+.page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-3); }
+.page-head h1 { margin: 0; }
+
+/* navbar and footer */
+.navbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--surface); border-bottom: 1px solid var(--line); }
+.navbar nav { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
+.navbar nav a { white-space: nowrap; }
+.brand { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 800; font-stretch: 118%; font-size: var(--text-lg); color: var(--text); text-decoration: none; }
+.brand-mark { color: var(--primary); }
+.nav-user { color: var(--text-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.footer { text-align: center; padding: var(--space-5) var(--space-4); color: var(--text-muted); font-size: var(--text-xs); border-top: 1px solid var(--line); }
+.footer p { margin: 0; }
+.footer-links { display: flex; gap: var(--space-5); justify-content: center; flex-wrap: wrap; margin-bottom: var(--space-3); }
+.footer-links a { color: var(--text-muted); }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--control-height); padding: 0 var(--space-5); border: 2px solid var(--primary); border-radius: var(--radius-control); background: var(--primary); color: var(--on-primary); font: 600 var(--text-sm)/1 var(--font); text-decoration: none; cursor: pointer; }
+.btn:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.btn-outline { background: transparent; color: var(--primary); }
+.btn-outline:hover { background: var(--primary-soft); border-color: var(--primary); }
+.btn-danger { background: var(--danger); border-color: var(--danger); color: var(--on-danger); }
+.btn-danger:hover { background: var(--danger); border-color: var(--text); }
+.btn-block { width: 100%; }
+
+/* surfaces */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--space-5); }
+
+/* note panel: the headline figure of a page */
+.note-panel { background: var(--panel); color: var(--on-panel); border-radius: var(--radius-card); padding: var(--space-6) var(--space-5); container-type: inline-size; }
+.note-label { margin: 0; color: var(--on-panel-muted); font-size: var(--text-sm); }
+.note-amount { margin: var(--space-1) 0; font-size: min(var(--text-amount), 100cqi / (var(--amount-chars, 8) * .66)); line-height: 1; font-weight: 800; font-stretch: 122%; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.note-meta { margin: 0; color: var(--on-panel-muted); font-size: var(--text-sm); }
+
+/* spend strip: the signature element. One bar, one segment per category with spend. */
+.spend-strip { display: flex; gap: 2px; height: 16px; border-radius: 4px; overflow: hidden; margin: var(--space-5) 0 0; }
+.spend-strip span { background: var(--cat); min-width: 4px; }
+.note-panel .spend-strip { background: var(--surface); padding: 3px; height: 22px; border-radius: 6px; }
+
+.legend { list-style: none; margin: 0; padding: 0; display: grid; }
+.legend li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+.legend li:last-child { border-bottom: 0; }
+.legend .share { color: var(--text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; min-width: 3.5ch; text-align: right; }
+
+/* category identity: a swatch plus the written name, never colour alone */
+.cat-food { --cat: var(--cat-food); }
+.cat-transport { --cat: var(--cat-transport); }
+.cat-bills { --cat: var(--cat-bills); }
+.cat-health { --cat: var(--cat-health); }
+.cat-entertainment { --cat: var(--cat-entertainment); }
+.cat-shopping { --cat: var(--cat-shopping); }
+.cat-other { --cat: var(--cat-other); }
+.swatch { display: inline-block; flex: none; width: 10px; height: 22px; border-radius: 3px; background: var(--cat); }
+
+/* ledger: the expense list */
+.ledger { list-style: none; margin: 0; padding: 0; }
+.ledger li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 var(--space-3); align-items: center; padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+.ledger li:last-child { border-bottom: 0; }
+.ledger .swatch { grid-row: span 2; height: 2.25rem; }
+.ledger-title { overflow-wrap: anywhere; }
+.ledger-meta { grid-column: 2; color: var(--text-muted); font-size: var(--text-xs); }
+.ledger-actions { display: flex; flex-wrap: wrap; gap: var(--space-4); grid-column: 2 / -1; font-size: var(--text-sm); }
+.amount { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.ledger .amount { grid-column: 3; grid-row: 1 / span 2; }
+
+/* forms */
+.form { display: grid; gap: var(--space-4); }
+.field { display: grid; gap: var(--space-1); }
+.field label, .field legend { font-weight: 600; font-size: var(--text-sm); }
+.field input, .field select, .field textarea { width: 100%; min-height: var(--control-height); padding: var(--space-2) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--text); font: inherit; }
+.field-hint { color: var(--text-muted); font-size: var(--text-xs); }
+.field-amount input { font-size: var(--text-xl); font-weight: 800; font-stretch: 118%; font-variant-numeric: tabular-nums; }
+.field-prefixed { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--space-2); font-size: var(--text-xl); font-weight: 800; }
+.form-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+/* radio chips, used for picking a category */
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); border: 0; padding: 0; margin: 0; }
+.chips legend { margin-bottom: var(--space-2); }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chip span { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-height); padding: 0 var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--surface); cursor: pointer; }
+.chip span::before { content: ""; width: 10px; height: 18px; border-radius: 3px; background: var(--cat); }
+.chip input:checked + span { border-color: var(--primary); background: var(--primary-soft); box-shadow: inset 0 0 0 1px var(--primary); font-weight: 700; }
+.chip input:focus-visible + span { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+/* messages and empty state */
+.form-error, .form-success { margin: 0 0 var(--space-4); padding: var(--space-3) var(--space-4); border-left: 4px solid; border-radius: var(--radius-control); font-size: var(--text-sm); }
+.form-error { color: var(--danger); background: var(--danger-soft); border-color: var(--danger); }
+.form-success { color: var(--success); background: var(--success-soft); border-color: var(--success); }
+.empty { text-align: center; padding: var(--space-7) var(--space-4); }
+.empty p { color: var(--text-muted); margin: 0 auto var(--space-4); max-width: 36ch; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
