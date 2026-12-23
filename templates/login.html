@@ -9,7 +9,7 @@
     {% endfor %}
     <form method="post" action="{{ url_for('login') }}">
         <label for="email">Email</label>
-        <input id="email" name="email" type="email" required>
+        <input id="email" name="email" type="email" value="{{ email }}" required>
 
         <label for="password">Password</label>
         <input id="password" name="password" type="password" required>

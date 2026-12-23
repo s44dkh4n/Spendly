@@ -5,6 +5,7 @@
     --color-success-text: #166534;
     --color-success-bg: #f0fdf4;
     --color-success-border: #bbf7d0;
+    --color-nav-user: #4b5563;
 }
 
 * { box-sizing: border-box; }
@@ -22,11 +23,14 @@ a { color: #2563eb; text-decoration: none; }
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 1rem;
     padding: 1rem 2rem;
     background: #fff;
     border-bottom: 1px solid #e5e7eb;
 }
 .navbar nav { display: flex; gap: 1rem; align-items: center; }
+.navbar nav a { white-space: nowrap; }
+.nav-user { color: var(--color-nav-user); overflow-wrap: anywhere; }
 .brand { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; font-size: 1.25rem; color: #111827; }
 
 .btn {

@@ -1,9 +1,16 @@
-from flask import Flask, flash, redirect, render_template, request, url_for
+from flask import Flask, flash, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash
 
-from database.db import create_user, get_db, init_db, seed_db  # noqa: F401  (get_db used in later steps)
+from database.db import (
+    create_user,
+    get_db,  # noqa: F401  (used in later steps)
+    get_user_by_email,
+    init_db,
+    seed_db,
+)
 
 app = Flask(__name__)
-app.secret_key = "spendly-dev-secret-key"  # development only; needed by flash()
+app.secret_key = "spendly-dev-secret-key"  # development only; signs sessions and flashes
 
 with app.app_context():
     init_db()
@@ -19,9 +26,36 @@ def landing():
     return render_template("landing.html")
 
 
-@app.route("/login")
+@app.route("/login", methods=["GET", "POST"])
 def login():
-    return render_template("login.html")
+    if session.get("user_id"):
+        return redirect(url_for("landing"))
+    if request.method != "POST":
+        return render_template("login.html")
+
+    email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")
+
+    if not email or not password:
+        error, status = "All fields are required.", 400
+    else:
+        user = get_user_by_email(email)
+        if user and check_password_hash(user["password_hash"], password):
+            session.clear()
+            session["user_id"] = user["id"]
+            session["user_name"] = user["name"]
+            return redirect(url_for("landing"))
+        error, status = "Invalid email or password.", 401
+
+    flash(error, "error")
+    return render_template("login.html", email=email), status
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    flash("You have been signed out.", "success")  # after clear(), or it is lost
+    return redirect(url_for("login"))
 
 
 def _is_valid_email(email):
@@ -49,6 +83,8 @@ def _registration_error(name, email, password, confirm_password):
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
+    if session.get("user_id"):
+        return redirect(url_for("landing"))
     if request.method != "POST":
         return render_template("register.html")
 
@@ -83,11 +119,6 @@ def privacy():
 # ------------------------------------------------------------------ #
 # Placeholder routes — implemented in later steps                     #
 # ------------------------------------------------------------------ #
-
-@app.route("/logout")
-def logout():
-    return "Logout — coming in Step 3"
-
 
 @app.route("/profile")
 def profile():
