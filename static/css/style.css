@@ -1,3 +1,12 @@
+:root {
+    --color-error-text: #991b1b;
+    --color-error-bg: #fef2f2;
+    --color-error-border: #fecaca;
+    --color-success-text: #166534;
+    --color-success-bg: #f0fdf4;
+    --color-success-border: #bbf7d0;
+}
+
 * { box-sizing: border-box; }
 
 body {
@@ -94,6 +103,9 @@ main { min-height: 70vh; padding: 2rem; }
 .auth { max-width: 380px; margin: 2rem auto; background: #fff; padding: 2rem; border-radius: 8px; border: 1px solid #e5e7eb; }
 .auth form { display: flex; flex-direction: column; gap: .5rem; }
 .auth input { padding: .6rem; border: 1px solid #d1d5db; border-radius: 6px; }
+.form-error, .form-success { padding: .6rem .8rem; border: 1px solid; border-radius: 6px; font-size: .9rem; }
+.form-error { color: var(--color-error-text); background: var(--color-error-bg); border-color: var(--color-error-border); }
+.form-success { color: var(--color-success-text); background: var(--color-success-bg); border-color: var(--color-success-border); }
 
 .footer { text-align: center; padding: 1.5rem; color: #6b7280; }
 .footer p { margin: 0; font-size: .82rem; }
