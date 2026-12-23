@@ -7,7 +7,9 @@
     <h1>Track every rupee.<br><span class="accent">Know where it goes.</span></h1>
     <p class="hero-sub">Spendly helps you log expenses, spot patterns, and stay on budget — without the spreadsheet headache.</p>
     <div class="hero-actions">
+        {% if not session.get("user_id") %}
         <a class="btn btn-dark" href="{{ url_for('register') }}">Create free account</a>
+        {% endif %}
         {# To change the video, replace the URL below (any YouTube link works). #}
         <button type="button" class="btn btn-dark" id="demo-btn"
                 data-video-url="https://www.youtube.com/watch?v=jNQXAC9IVRw">See how it works</button>
