@@ -63,6 +63,31 @@ def init_db():
         conn.close()
 
 
+def create_user(name, email, password):
+    """Insert a new user and return its id, or None if the email is taken.
+
+    Expects a trimmed name and a trimmed, lowercased email."""
+    conn = get_db()
+    try:
+        existing = conn.execute(
+            "SELECT id FROM users WHERE lower(email) = ?", (email,)
+        ).fetchone()
+        if existing:
+            return None
+
+        cur = conn.execute(
+            "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
+            (name, email, generate_password_hash(password)),
+        )
+        conn.commit()
+        return cur.lastrowid
+    except sqlite3.IntegrityError:
+        # Another request registered the same email after the check above.
+        return None
+    finally:
+        conn.close()
+
+
 def seed_db():
     """Insert sample data for development (only if no users exist)."""
     conn = get_db()
