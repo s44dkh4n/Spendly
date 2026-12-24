@@ -1,10 +1,17 @@
+import re
+from datetime import date, datetime
+
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
 from database.db import (
+    CATEGORIES,
     create_user,
+    get_category_totals,
     get_db,  # noqa: F401  (used in later steps)
+    get_recent_expenses,
     get_user_by_email,
+    get_user_by_id,
     init_db,
     seed_db,
 )
@@ -15,6 +22,17 @@ app.secret_key = "spendly-dev-secret-key"  # development only; signs sessions an
 with app.app_context():
     init_db()
     seed_db()
+
+
+@app.template_filter("inr")
+def format_inr(amount):
+    """Format a number as rupees with Indian digit grouping."""
+    sign = "-" if amount < 0 else ""
+    whole, paise = f"{abs(amount):.2f}".split(".")
+    head, tail = whole[:-3], whole[-3:]
+    head = re.sub(r"\B(?=(\d\d)+$)", ",", head)
+    grouped = f"{head},{tail}" if head else tail
+    return f"{sign}₹{grouped}" + ("" if paise == "00" else f".{paise}")
 
 
 # ------------------------------------------------------------------ #
@@ -44,7 +62,7 @@ def login():
             session.clear()
             session["user_id"] = user["id"]
             session["user_name"] = user["name"]
-            return redirect(url_for("landing"))
+            return redirect(url_for("profile"))
         error, status = "Invalid email or password.", 401
 
     flash(error, "error")
@@ -106,6 +124,68 @@ def register():
     return render_template("register.html", name=name, email=email), status
 
 
+def _category_class(category):
+    return category.lower() if category in CATEGORIES else "other"
+
+
+def _month_summary(rows):
+    """Turn category total rows into what the month panel and legend show."""
+    total = sum(row["total"] for row in rows)
+    categories = [
+        {
+            "name": row["category"],
+            "total": row["total"],
+            "css": _category_class(row["category"]),
+            "share": round(row["total"] / total * 100) if total else 0,
+        }
+        for row in rows
+    ]
+    order = [name.lower() for name in CATEGORIES]
+    return {
+        "total": total,
+        "count": sum(row["count"] for row in rows),
+        "categories": categories,  # largest first, for the legend
+        "strip": sorted(categories, key=lambda c: order.index(c["css"])),
+    }
+
+
+def _ledger_entry(row):
+    day = date.fromisoformat(row["date"])
+    date_label = f"{day.day} {day:%b %Y}"  # %-d is not available on Windows
+    description = (row["description"] or "").strip()
+    return {
+        "amount": row["amount"],
+        "css": _category_class(row["category"]),
+        "title": description or row["category"],
+        "category": row["category"],
+        "date": date_label,
+    }
+
+
+@app.route("/profile")
+def profile():
+    user_id = session.get("user_id")
+    if not user_id:
+        flash("Please sign in to view your profile.", "error")
+        return redirect(url_for("login"))
+    user = get_user_by_id(user_id)
+    if user is None:
+        session.clear()
+        return redirect(url_for("login"))
+
+    rows = get_category_totals(user_id, "0000-01-01", "9999-12-31")  # all time
+    joined = user["created_at"]
+
+    return render_template(
+        "profile.html",
+        user=user,
+        member_since=f"{datetime.fromisoformat(joined):%B %Y}" if joined else None,
+        initials="".join(w[0] for w in user["name"].split()[:2]).upper() or "?",
+        recent=[_ledger_entry(row) for row in get_recent_expenses(user_id, 8)],
+        **_month_summary(rows),
+    )
+
+
 @app.route("/terms")
 def terms():
     return render_template("terms.html")
@@ -119,11 +199,6 @@ def privacy():
 # ------------------------------------------------------------------ #
 # Placeholder routes — implemented in later steps                     #
 # ------------------------------------------------------------------ #
-
-@app.route("/profile")
-def profile():
-    return "Profile page — coming in Step 4"
-
 
 @app.route("/expenses/add")
 def add_expense():

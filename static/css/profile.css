@@ -1,0 +1,31 @@
+/* Profile page only */
+.profile-name { min-width: 0; overflow-wrap: anywhere; margin: 0 0 var(--space-1); }
+
+.account { display: flex; align-items: center; gap: var(--space-5); color: var(--text-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.account p { margin: 0; }
+.account-since { font-size: var(--text-xs); margin-top: var(--space-1) !important; }
+.avatar { flex: none; display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-weight: 800; font-size: var(--text-lg); }
+
+.stats-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.stat-label { margin: 0 0 var(--space-2); font-size: var(--text-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+.stat-value { margin: 0; font-size: var(--text-xl); font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+.profile-grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.profile-grid h2 { padding-bottom: var(--space-3); margin-bottom: var(--space-3); border-bottom: 1px solid var(--line); }
+
+.table-wrap { overflow-x: auto; }
+.tx-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.tx-table th { text-align: left; font-size: var(--text-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; padding: var(--space-2) var(--space-2) var(--space-3) 0; }
+.tx-table td { padding: var(--space-3) var(--space-2) var(--space-3) 0; border-top: 1px solid var(--line); white-space: nowrap; }
+.tx-table td:nth-child(2) { white-space: normal; }
+.tx-table .num { text-align: right; padding-right: 0; }
+.pill { display: inline-block; padding: .15rem .6rem; border-radius: 999px; font-size: var(--text-xs); font-weight: 600; color: var(--text); background: color-mix(in srgb, var(--cat) 18%, transparent); border: 1px solid color-mix(in srgb, var(--cat) 35%, transparent); }
+
+.cat-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+.cat-row { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--text-sm); margin-bottom: var(--space-1); }
+.cat-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.cat-bar span { display: block; height: 100%; border-radius: 3px; background: var(--cat); }
+
+@media (max-width: 760px) {
+    .stats-row, .profile-grid { grid-template-columns: minmax(0, 1fr); }
+}

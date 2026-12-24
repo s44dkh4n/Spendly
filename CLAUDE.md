@@ -17,6 +17,7 @@ spendly/
 │   └── *.html          # One template per page
 ├── static/
 │   ├── css/
+│   │   ├── tokens.css      # Colour, type and spacing variables (the only colour values)
 │   │   ├── style.css       # Global styles
 │   │   └── landing.css     # Landing-page-only styles
 │   └── js/
@@ -96,9 +97,9 @@ pytest -s
 | `GET /register` | Implemented — renders `register.html` |
 | `POST /register` | Implemented — creates the user, redirects to `/login` |
 | `GET /login` | Implemented — renders `login.html` |
-| `POST /login` | Implemented — signs the user in, redirects to `/` |
+| `POST /login` | Implemented — signs the user in, redirects to `/profile` |
 | `GET /logout` | Implemented — signs the user out, redirects to `/login` |
-| `GET /profile` | Stub — Step 4 |
+| `GET /profile` | Implemented — renders `profile.html` for the signed-in user |
 | `GET /expenses/add` | Stub — Step 7 |
 | `GET /expenses/<id>/edit` | Stub — Step 8 |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |
@@ -114,6 +115,6 @@ pytest -s
 - **Never put DB logic in route functions** — it belongs in `database/db.py`
 - **Never install new packages** mid-feature without flagging it — keep `requirements.txt` in sync
 - **Never use JS frameworks** — the frontend is intentionally vanilla
-- **`database/db.py` is currently empty** — do not assume helpers exist until the step that implements them
+- **Check `database/db.py` before relying on a helper** — do not assume one exists until the step that implements it
 - **FK enforcement is manual** — SQLite foreign keys are off by default; `get_db()` must run `PRAGMA foreign_keys = ON` on every connection
 - The app runs on **port 5001**, not the Flask default 5000 — don't change this.

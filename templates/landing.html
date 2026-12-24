@@ -8,10 +8,10 @@
     <p class="hero-sub">Spendly helps you log expenses, spot patterns, and stay on budget — without the spreadsheet headache.</p>
     <div class="hero-actions">
         {% if not session.get("user_id") %}
-        <a class="btn btn-dark" href="{{ url_for('register') }}">Create free account</a>
+        <a class="btn" href="{{ url_for('register') }}">Create free account</a>
         {% endif %}
         {# To change the video, replace the URL below (any YouTube link works). #}
-        <button type="button" class="btn btn-dark" id="demo-btn"
+        <button type="button" class="btn btn-outline" id="demo-btn"
                 data-video-url="https://www.youtube.com/watch?v=jNQXAC9IVRw">See how it works</button>
     </div>
 
@@ -35,9 +35,9 @@
             </div>
         </div>
         <div class="bars">
-            <div class="bar-row"><span>Food</span><div class="track"><div class="fill" style="width:78%;background:#f0a22e"></div></div></div>
-            <div class="bar-row"><span>Travel</span><div class="track"><div class="fill" style="width:38%;background:#2f7bd9"></div></div></div>
-            <div class="bar-row"><span>Bills</span><div class="track"><div class="fill" style="width:28%;background:#7c6bd6"></div></div></div>
+            <div class="bar-row cat-food"><span>Food</span><div class="track"><div class="fill"></div></div></div>
+            <div class="bar-row cat-transport"><span>Travel</span><div class="track"><div class="fill"></div></div></div>
+            <div class="bar-row cat-bills"><span>Bills</span><div class="track"><div class="fill"></div></div></div>
         </div>
     </div>
 </section>
