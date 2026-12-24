@@ -13,9 +13,8 @@ db.DB_PATH = os.path.join(tempfile.mkdtemp(), "import.db")
 
 from app import app as flask_app, format_inr  # noqa: E402
 
-THIS_MONTH = date.today().replace(day=1)
-LAST_MONTH = THIS_MONTH - timedelta(days=1)
-NEXT_MONTH = (THIS_MONTH + timedelta(days=32)).replace(day=1)
+TODAY = date.today()
+LAST_YEAR = TODAY - timedelta(days=365)
 
 
 @pytest.fixture
@@ -74,53 +73,47 @@ def test_new_account_sees_empty_state(client):
     sign_in(client)
     html = profile_html(client)
     assert "No expenses yet" in html
-    assert "note-panel" not in html
+    assert "stat-card" not in html
     assert "asha@example.com" in html
     assert "Member since" in html
 
 
-def test_month_total_excludes_other_months(client):
+def test_totals_cover_all_time(client):
     user_id = add_user()
-    add_expense(user_id, 100, THIS_MONTH)
-    add_expense(user_id, 300, THIS_MONTH, "Bills")
-    add_expense(user_id, 5000, LAST_MONTH)
-    add_expense(user_id, 7000, NEXT_MONTH)
+    add_expense(user_id, 100, TODAY)
+    add_expense(user_id, 300, LAST_YEAR, "Bills")
     sign_in(client)
     html = profile_html(client)
-    assert ">₹400</p>" in html
-    assert "2 expenses" in html
-    assert "75%" in html and "25%" in html
-    # Legend is largest first; the strip follows the category order.
-    legend = html[html.index('class="legend"'):html.index('class="ledger"')]
-    assert legend.index("Bills") < legend.index("Food")
-    assert html.index('class="cat-food"') < html.index('class="cat-bills"')
+    assert '<p class="stat-value">₹400</p>' in html
+    assert '<p class="stat-value">2</p>' in html
+    assert '<p class="stat-value">Bills</p>' in html  # top category
+    by_category = html[html.index('class="cat-list"'):]
+    assert by_category.index("Bills") < by_category.index("Food")
+    assert "width: 100.0%" in by_category and "width: 33.3" in by_category
 
 
-def test_only_older_expenses(client):
+def test_recent_is_eight_newest(client):
     user_id = add_user()
-    add_expense(user_id, 50, LAST_MONTH, description="Old lunch")
+    for n in range(10):
+        add_expense(user_id, 10, TODAY - timedelta(days=n), description=f"item-{n}")
     sign_in(client)
     html = profile_html(client)
-    assert "Nothing spent this month" in html
-    assert "note-panel" not in html
-    assert "Old lunch" in html
-
-
-def test_recent_is_five_newest(client):
-    user_id = add_user()
-    for n in range(7):
-        add_expense(user_id, 10, LAST_MONTH - timedelta(days=n), description=f"item-{n}")
-    sign_in(client)
-    html = profile_html(client)
-    positions = [html.index(f"item-{n}") for n in range(5)]
+    positions = [html.index(f"item-{n}<") for n in range(8)]
     assert positions == sorted(positions)
-    assert "item-5" not in html and "item-6" not in html
+    assert "item-8" not in html and "item-9" not in html
+
+
+def test_zero_amounts_do_not_crash(client):
+    user_id = add_user()
+    add_expense(user_id, 0, TODAY)
+    sign_in(client)
+    assert "width: 0%" in profile_html(client)
 
 
 def test_users_do_not_see_each_others_expenses(client):
     add_user()
     other = add_user("ravi@example.com")
-    add_expense(other, 999, THIS_MONTH, description="ravi-secret")
+    add_expense(other, 999, TODAY, description="ravi-secret")
     sign_in(client)
     html = profile_html(client)
     assert "ravi-secret" not in html and "999" not in html
@@ -128,7 +121,7 @@ def test_users_do_not_see_each_others_expenses(client):
 
 def test_missing_description_and_unknown_category(client):
     user_id = add_user()
-    add_expense(user_id, 20, THIS_MONTH, "Travel", None)
+    add_expense(user_id, 20, TODAY, "Travel", None)
     sign_in(client)
     html = profile_html(client)
     assert "None" not in html

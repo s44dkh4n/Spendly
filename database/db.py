@@ -113,16 +113,15 @@ def get_user_by_id(user_id):
         conn.close()
 
 
-def get_category_totals(user_id, start_date, end_date):
-    """Return category, total and count rows for start_date <= date < end_date,
-    largest total first."""
+def get_category_totals(user_id):
+    """Return all-time category, total and count rows, largest total first."""
     conn = get_db()
     try:
         return conn.execute(
             "SELECT category, SUM(amount) AS total, COUNT(*) AS count "
-            "FROM expenses WHERE user_id = ? AND date >= ? AND date < ? "
+            "FROM expenses WHERE user_id = ? "
             "GROUP BY category ORDER BY total DESC, category",
-            (user_id, start_date, end_date),
+            (user_id,),
         ).fetchall()
     finally:
         conn.close()

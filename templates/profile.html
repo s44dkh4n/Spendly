@@ -63,7 +63,7 @@
                 {% for c in categories %}
                 <li class="cat-{{ c.css }}">
                     <div class="cat-row"><span>{{ c.name }}</span><span class="amount">{{ c.total | inr }}</span></div>
-                    <div class="cat-bar"><span style="width: {{ c.total / categories[0].total * 100 }}%"></span></div>
+                    <div class="cat-bar"><span style="width: {{ c.total / categories[0].total * 100 if categories[0].total else 0 }}%"></span></div>
                 </li>
                 {% endfor %}
             </ul>

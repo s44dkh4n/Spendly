@@ -128,24 +128,19 @@ def _category_class(category):
     return category.lower() if category in CATEGORIES else "other"
 
 
-def _month_summary(rows):
-    """Turn category total rows into what the month panel and legend show."""
-    total = sum(row["total"] for row in rows)
-    categories = [
-        {
-            "name": row["category"],
-            "total": row["total"],
-            "css": _category_class(row["category"]),
-            "share": round(row["total"] / total * 100) if total else 0,
-        }
-        for row in rows
-    ]
-    order = [name.lower() for name in CATEGORIES]
+def _spending_summary(rows):
+    """Turn category total rows into the stat cards and category list."""
     return {
-        "total": total,
+        "total": sum(row["total"] for row in rows),
         "count": sum(row["count"] for row in rows),
-        "categories": categories,  # largest first, for the legend
-        "strip": sorted(categories, key=lambda c: order.index(c["css"])),
+        "categories": [  # largest first
+            {
+                "name": row["category"],
+                "total": row["total"],
+                "css": _category_class(row["category"]),
+            }
+            for row in rows
+        ],
     }
 
 
@@ -173,7 +168,6 @@ def profile():
         session.clear()
         return redirect(url_for("login"))
 
-    rows = get_category_totals(user_id, "0000-01-01", "9999-12-31")  # all time
     joined = user["created_at"]
 
     return render_template(
@@ -182,7 +176,7 @@ def profile():
         member_since=f"{datetime.fromisoformat(joined):%B %Y}" if joined else None,
         initials="".join(w[0] for w in user["name"].split()[:2]).upper() or "?",
         recent=[_ledger_entry(row) for row in get_recent_expenses(user_id, 8)],
-        **_month_summary(rows),
+        **_spending_summary(get_category_totals(user_id)),
     )
 
 
