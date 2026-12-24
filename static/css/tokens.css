@@ -1,0 +1,108 @@
+/* Spendly design tokens. The only file in the project that contains colour values.
+   Dark mode follows the operating system; every other stylesheet just uses the variables. */
+
+:root {
+    color-scheme: light;
+
+    /* surfaces */
+    --bg: #f3f4f9;
+    --surface: #ffffff;
+    --surface-2: #ebecf5;
+    --line: #dcddea;          /* decorative dividers */
+    --line-strong: #82819f;   /* borders that identify a control */
+
+    /* text */
+    --text: #17162e;
+    --text-muted: #56556f;
+
+    /* brand: "neel", indigo ledger ink */
+    --primary: #322c94;
+    --primary-hover: #262171;
+    --on-primary: #ffffff;
+    --primary-soft: #e8e7f8;
+
+    /* note panel: the one solid brand surface per page */
+    --panel: #26205f;
+    --on-panel: #ffffff;
+    --on-panel-muted: #c5c2ee;
+
+    /* status (never used for categories) */
+    --danger: #b4232f;
+    --danger-soft: #fdecee;
+    --on-danger: #ffffff;
+    --success: #14703c;
+    --success-soft: #e9f7ee;
+
+    /* categories, taken from rupee banknote colours */
+    --cat-food: #d97a0d;          /* 200 */
+    --cat-transport: #0795b5;     /* 50 */
+    --cat-bills: #5b3fc4;         /* 100 */
+    --cat-health: #d63a80;        /* 2000 */
+    --cat-entertainment: #5f8700; /* 20 */
+    --cat-shopping: #9c3d12;      /* 10 */
+    --cat-other: #7b7d8e;         /* 500, deliberately neutral */
+
+    --scrim: rgba(10, 9, 30, .72);
+
+    /* type */
+    --font: "Anek Latin", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --text-xs: .8125rem;
+    --text-sm: .9375rem;
+    --text-md: 1.0625rem;
+    --text-lg: 1.375rem;
+    --text-xl: 2rem;
+    --text-amount: clamp(2.75rem, 11vw, 5rem);
+
+    /* space */
+    --space-1: .25rem;
+    --space-2: .5rem;
+    --space-3: .75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+    --space-8: 4.5rem;
+
+    /* shape */
+    --radius-control: 8px;
+    --radius-card: 14px;
+    --control-height: 2.875rem;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+
+        --bg: #101022;
+        --surface: #1a1a30;
+        --surface-2: #24243e;
+        --line: #32324f;
+        --line-strong: #74739a;
+
+        --text: #ececf8;
+        --text-muted: #abaac6;
+
+        --primary: #b3adff;
+        --primary-hover: #cbc7ff;
+        --on-primary: #17162e;
+        --primary-soft: #2b2958;
+
+        --panel: #2e2778;
+        --on-panel: #ffffff;
+        --on-panel-muted: #cbc8f4;
+
+        --danger: #ff9aa2;
+        --danger-soft: #3d1c28;
+        --on-danger: #2a0b10;
+        --success: #7fdca3;
+        --success-soft: #16332a;
+
+        --cat-food: #d9882f;
+        --cat-transport: #1fb2c2;
+        --cat-bills: #7460e6;
+        --cat-health: #de5796;
+        --cat-entertainment: #90ab24;
+        --cat-shopping: #c2643a;
+        --cat-other: #8b8da3;
+    }
+}

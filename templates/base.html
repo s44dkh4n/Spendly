@@ -4,20 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Spendly{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block styles %}{% endblock %}
 </head>
 <body>
     <header class="navbar">
         <a class="brand" href="{{ url_for('landing') }}">
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 2.5 21.5 12 12 21.5 2.5 12Z" fill="none" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/>
-                <path d="M12 7.5 16.5 12 12 16.5 7.5 12Z" fill="#1a9272"/>
+            <svg class="brand-mark" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2.5 21.5 12 12 21.5 2.5 12Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+                <path d="M12 7.5 16.5 12 12 16.5 7.5 12Z" fill="currentColor"/>
             </svg>
             Spendly
         </a>
         <nav>
             {% if session.get("user_id") %}
             <span class="nav-user">Signed in as {{ session.get("user_name") }}</span>
+            <a href="{{ url_for('profile') }}">Profile</a>
             <a href="{{ url_for('logout') }}">Sign out</a>
             {% else %}
             <a href="{{ url_for('login') }}">Sign in</a>
