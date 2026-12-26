@@ -1,4 +1,6 @@
+import os
 import re
+import secrets
 from datetime import date, datetime
 
 from flask import Flask, flash, redirect, render_template, request, session, url_for
@@ -17,7 +19,9 @@ from database.db import (
 )
 
 app = Flask(__name__)
-app.secret_key = "spendly-dev-secret-key"  # development only; signs sessions and flashes
+# Signs sessions and flashes. Without SECRET_KEY a random key is used, so
+# everyone is signed out on each restart.
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 
 with app.app_context():
     init_db()
@@ -210,4 +214,4 @@ def delete_expense(id):
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5001)
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1", port=5001)

@@ -73,6 +73,7 @@ pip install -r requirements.txt
 
 # Run dev server (port 5001)
 python app.py
+# FLASK_DEBUG=1 turns on the debugger and reloader; set SECRET_KEY to stay signed in across restarts
 
 # Run all tests
 pytest
