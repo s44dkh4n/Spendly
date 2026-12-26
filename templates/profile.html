@@ -15,9 +15,36 @@
         </div>
     </section>
 
-    {% if not recent %}
+    {% include "_flashes.html" %}
+
+    {% if not has_expenses %}
     <div class="card empty">
         <p>No expenses yet. Your total and category breakdown will show here.</p>
+    </div>
+    {% else %}
+    <section class="card filter" aria-label="Filter by date">
+        <nav class="filter-presets" aria-label="Preset periods">
+            {% for preset in presets %}
+            <a class="btn btn-outline" href="{{ url_for('profile', **preset.args) }}"{% if preset.active %} aria-current="true"{% endif %}>{{ preset.label }}</a>
+            {% endfor %}
+        </nav>
+        <form class="filter-form" method="get" action="{{ url_for('profile') }}">
+            <div class="field">
+                <label for="from">From</label>
+                <input type="date" id="from" name="from" value="{{ date_from or '' }}">
+            </div>
+            <div class="field">
+                <label for="to">To</label>
+                <input type="date" id="to" name="to" value="{{ date_to or '' }}">
+            </div>
+            <button class="btn" type="submit">Apply</button>
+        </form>
+    </section>
+
+    {% if not recent %}
+    <div class="card empty">
+        <p>No expenses in this period.</p>
+        <a class="btn btn-outline" href="{{ url_for('profile') }}">Show all time</a>
     </div>
     {% else %}
     <section class="stats-row">
@@ -69,6 +96,7 @@
             </ul>
         </section>
     </div>
+    {% endif %}
     {% endif %}
 </div>
 {% endblock %}
