@@ -6,6 +6,13 @@
 .account-since { font-size: var(--text-xs); margin-top: var(--space-1) !important; }
 .avatar { flex: none; display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-weight: 800; font-size: var(--text-lg); }
 
+.filter { display: grid; gap: var(--space-4); }
+.filter-presets { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.filter-presets [aria-current="true"] { background: var(--primary-soft); font-weight: 800; box-shadow: inset 0 0 0 1px var(--primary); }
+.filter-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+.filter-form .field { flex: 1 1 10rem; min-width: 0; }
+.filter-form input { min-width: 0; }
+
 .stats-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
 .stat-label { margin: 0 0 var(--space-2); font-size: var(--text-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
 .stat-value { margin: 0; font-size: var(--text-xl); font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }

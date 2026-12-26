@@ -1,47 +1,15 @@
 """Tests for Step 4, the profile page. They never touch spendly.db."""
 
-import os
-import tempfile
 from datetime import date, timedelta
 
 import pytest
 
+from app import format_inr
 from database import db
-
-# Importing app creates and seeds the database, so redirect it first.
-db.DB_PATH = os.path.join(tempfile.mkdtemp(), "import.db")
-
-from app import app as flask_app, format_inr  # noqa: E402
+from tests.helpers import add_expense, add_user, sign_in
 
 TODAY = date.today()
 LAST_YEAR = TODAY - timedelta(days=365)
-
-
-@pytest.fixture
-def client(tmp_path, monkeypatch):
-    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "test.db"))
-    db.init_db()
-    flask_app.config["TESTING"] = True
-    return flask_app.test_client()
-
-
-def add_user(email="asha@example.com"):
-    return db.create_user("Asha", email, "password123")
-
-
-def add_expense(user_id, amount, day, category="Food", description="Item"):
-    conn = db.get_db()
-    conn.execute(
-        "INSERT INTO expenses (user_id, amount, category, date, description) "
-        "VALUES (?, ?, ?, ?, ?)",
-        (user_id, amount, category, day.isoformat(), description),
-    )
-    conn.commit()
-    conn.close()
-
-
-def sign_in(client, email="asha@example.com"):
-    return client.post("/login", data={"email": email, "password": "password123"})
 
 
 def profile_html(client):

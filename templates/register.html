@@ -4,9 +4,7 @@
 {% block content %}
 <section class="auth">
     <h2>Create your account</h2>
-    {% for category, message in get_flashed_messages(with_categories=true) %}
-    <p class="form-{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
-    {% endfor %}
+    {% include "_flashes.html" %}
     <form method="post" action="{{ url_for('register') }}">
         <label for="name">Name</label>
         <input id="name" name="name" type="text" value="{{ name }}" required>

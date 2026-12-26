@@ -113,29 +113,48 @@ def get_user_by_id(user_id):
         conn.close()
 
 
-def get_category_totals(user_id):
-    """Return all-time category, total and count rows, largest total first."""
+def get_category_totals(user_id, start=None, end=None):
+    """Return category, total and count rows, largest total first.
+
+    start and end are inclusive YYYY-MM-DD strings; None leaves a side open."""
     conn = get_db()
     try:
         return conn.execute(
             "SELECT category, SUM(amount) AS total, COUNT(*) AS count "
-            "FROM expenses WHERE user_id = ? "
+            "FROM expenses WHERE user_id = :user_id "
+            "AND (:start IS NULL OR date >= :start) "
+            "AND (:end IS NULL OR date <= :end) "
             "GROUP BY category ORDER BY total DESC, category",
-            (user_id,),
+            {"user_id": user_id, "start": start, "end": end},
         ).fetchall()
     finally:
         conn.close()
 
 
-def get_recent_expenses(user_id, limit=5):
-    """Return the user's newest expenses."""
+def get_recent_expenses(user_id, limit=5, start=None, end=None):
+    """Return the user's newest expenses, within start and end if given."""
     conn = get_db()
     try:
         return conn.execute(
             "SELECT id, amount, category, date, description FROM expenses "
-            "WHERE user_id = ? ORDER BY date DESC, id DESC LIMIT ?",
-            (user_id, limit),
+            "WHERE user_id = :user_id "
+            "AND (:start IS NULL OR date >= :start) "
+            "AND (:end IS NULL OR date <= :end) "
+            "ORDER BY date DESC, id DESC LIMIT :limit",
+            {"user_id": user_id, "start": start, "end": end, "limit": limit},
         ).fetchall()
+    finally:
+        conn.close()
+
+
+def has_expenses(user_id):
+    """Return True if the user has any expense, whatever its date."""
+    conn = get_db()
+    try:
+        row = conn.execute(
+            "SELECT 1 FROM expenses WHERE user_id = ? LIMIT 1", (user_id,)
+        ).fetchone()
+        return row is not None
     finally:
         conn.close()
 

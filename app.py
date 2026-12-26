@@ -1,5 +1,7 @@
+import os
 import re
-from datetime import date, datetime
+import secrets
+from datetime import date, datetime, timedelta
 
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
@@ -12,12 +14,17 @@ from database.db import (
     get_recent_expenses,
     get_user_by_email,
     get_user_by_id,
+    has_expenses,
     init_db,
     seed_db,
 )
 
+RECENT_LIMIT = 8  # transactions listed on the profile page
+
 app = Flask(__name__)
-app.secret_key = "spendly-dev-secret-key"  # development only; signs sessions and flashes
+# Signs sessions and flashes. Without SECRET_KEY a random key is used, so
+# everyone is signed out on each restart.
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 
 with app.app_context():
     init_db()
@@ -157,6 +164,70 @@ def _ledger_entry(row):
     }
 
 
+def _parse_date(value):
+    """Return a date for YYYY-MM-DD, None if blank; raise ValueError otherwise."""
+    value = value.strip()
+    if not value:
+        return None
+    # fromisoformat alone also accepts forms such as 20260101
+    if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+        raise ValueError(value)
+    return date.fromisoformat(value)
+
+
+def _date_range(args):
+    """Return (start, end, error). Bad input means all time plus a message."""
+    try:
+        start = _parse_date(args.get("from", ""))
+        end = _parse_date(args.get("to", ""))
+    except ValueError:
+        return None, None, "Enter valid dates."
+    if start and end and start > end:
+        return None, None, "The start date must be on or before the end date."
+    return start, end, None
+
+
+def _month_start(today, offset):
+    """Return the first day of the month `offset` months from today's."""
+    year, month = divmod(today.year * 12 + today.month - 1 + offset, 12)
+    return date(year, month + 1, 1)
+
+
+def _presets(today, start, end):
+    """Return the preset filter links, marking the one that matches the range."""
+    this_month = _month_start(today, 0)
+    month_end = _month_start(today, 1) - timedelta(days=1)
+    ranges = [
+        ("All time", None, None),
+        ("This month", this_month, month_end),
+        ("Last month", _month_start(today, -1), this_month - timedelta(days=1)),
+        ("Last 3 months", _month_start(today, -2), month_end),
+    ]
+    return [
+        {
+            "label": label,
+            "args": {
+                "from": first.isoformat() if first else None,
+                "to": last.isoformat() if last else None,
+            },
+            "active": (first, last) == (start, end),
+        }
+        for label, first, last in ranges
+    ]
+
+
+def _date_filter(args):
+    """Flash any input error and return the template's filter values."""
+    start, end, error = _date_range(args)
+    if error:
+        flash(error, "error")
+    return {
+        "date_from": start.isoformat() if start else None,
+        "date_to": end.isoformat() if end else None,
+        "presets": _presets(date.today(), start, end),
+    }
+
+
 @app.route("/profile")
 def profile():
     user_id = session.get("user_id")
@@ -169,14 +240,20 @@ def profile():
         return redirect(url_for("login"))
 
     joined = user["created_at"]
+    filters = _date_filter(request.args)
+    date_from, date_to = filters["date_from"], filters["date_to"]
+    recent = get_recent_expenses(user_id, RECENT_LIMIT, date_from, date_to)
 
     return render_template(
         "profile.html",
         user=user,
         member_since=f"{datetime.fromisoformat(joined):%B %Y}" if joined else None,
         initials="".join(w[0] for w in user["name"].split()[:2]).upper() or "?",
-        recent=[_ledger_entry(row) for row in get_recent_expenses(user_id, 8)],
-        **_spending_summary(get_category_totals(user_id)),
+        recent=[_ledger_entry(row) for row in recent],
+        # tells an empty period apart from an account with no expenses at all
+        has_expenses=has_expenses(user_id),
+        **filters,
+        **_spending_summary(get_category_totals(user_id, date_from, date_to)),
     )
 
 
@@ -210,4 +287,4 @@ def delete_expense(id):
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5001)
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1", port=5001)
