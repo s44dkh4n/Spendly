@@ -22,9 +22,11 @@
         </a>
         <nav>
             {% if session.get("user_id") %}
-            <span class="nav-user">Signed in as {{ session.get("user_name") }}</span>
             <a href="{{ url_for('profile') }}">Profile</a>
+            <a href="{{ url_for('analytics') }}"{% if request.endpoint == 'analytics' %} aria-current="page"{% endif %}>Analytics</a>
             <a href="{{ url_for('logout') }}">Sign out</a>
+            {% set signed_in_as = "Signed in as " ~ session.get("user_name") %}
+            <span class="nav-avatar" role="img" aria-label="{{ signed_in_as }}" title="{{ signed_in_as }}">{{ (session.get("user_name") or "?")[:1] | upper }}</span>
             {% else %}
             <a href="{{ url_for('login') }}">Sign in</a>
             <a class="btn" href="{{ url_for('register') }}">Get started</a>

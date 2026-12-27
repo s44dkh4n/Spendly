@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics — Spendly{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/analytics.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="page page-narrow">
+    <h1>Analytics</h1>
+
+    <section class="card soon-card" aria-labelledby="soon-heading">
+        {# Decorative sample chart, not the user's data, so it is hidden from screen readers. #}
+        <div class="soon-chart" aria-hidden="true">
+            <svg width="254" height="106" viewBox="0 0 254 106">
+                <path class="soon-grid" d="M10 18H244M10 43H244M10 68H244"/>
+                <path class="soon-axis" d="M10 92H244"/>
+                <g class="soon-bar soon-bar-low">
+                    <rect x="26" y="60" width="22" height="32" rx="4"/>
+                    <rect x="62" y="50" width="22" height="42" rx="4"/>
+                    <rect x="98" y="55" width="22" height="37" rx="4"/>
+                </g>
+                <g class="soon-bar soon-bar-mid">
+                    <rect x="134" y="34" width="22" height="58" rx="4"/>
+                    <rect x="170" y="43" width="22" height="49" rx="4"/>
+                </g>
+                <rect class="soon-bar" x="206" y="18" width="22" height="74" rx="4"/>
+            </svg>
+        </div>
+
+        <div class="soon-message">
+            <p class="soon-badge"><span class="soon-dot" aria-hidden="true"></span>Coming soon</p>
+            <h2 id="soon-heading">See where your money goes</h2>
+            <p class="soon-text">Spending insights are on the way.<br>For now, keep logging your expenses.</p>
+        </div>
+    </section>
+</div>
+{% endblock %}
