@@ -113,6 +113,23 @@ def get_user_by_id(user_id):
         conn.close()
 
 
+def create_expense(user_id, amount, category, day, description):
+    """Insert an expense and return its id. A blank description is stored as NULL.
+
+    day is a YYYY-MM-DD string; the caller validates the values."""
+    conn = get_db()
+    try:
+        cursor = conn.execute(
+            "INSERT INTO expenses (user_id, amount, category, date, description) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (user_id, amount, category, day, description or None),
+        )
+        conn.commit()
+        return cursor.lastrowid
+    finally:
+        conn.close()
+
+
 def get_category_totals(user_id, start=None, end=None):
     """Return category, total and count rows, largest total first.
 

@@ -1,0 +1,9 @@
+/* Add expense form. Shared form styles live in style.css; only the gaps are here. */
+
+.chips { min-width: 0; }
+.chips legend { padding: 0; }
+.expense-actions { align-items: center; }
+
+@media (max-width: 520px) {
+    .expense-actions { flex-direction: column; align-items: stretch; text-align: center; }
+}

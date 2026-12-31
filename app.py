@@ -2,12 +2,14 @@ import os
 import re
 import secrets
 from datetime import date, datetime, timedelta
+from decimal import Decimal, InvalidOperation
 
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
 from database.db import (
     CATEGORIES,
+    create_expense,
     create_user,
     get_category_totals,
     get_db,  # noqa: F401  (used in later steps)
@@ -20,11 +22,16 @@ from database.db import (
 )
 
 RECENT_LIMIT = 8  # transactions listed on the profile page
+MIN_AMOUNT = Decimal("0.01")
+MAX_AMOUNT = Decimal("10000000")  # 1 crore
+MAX_DESCRIPTION = 200
 
 app = Flask(__name__)
 # Signs sessions and flashes. Without SECRET_KEY a random key is used, so
 # everyone is signed out on each restart.
 app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+# Keeps the session cookie off form posts sent from other sites.
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 with app.app_context():
     init_db()
@@ -228,17 +235,26 @@ def _date_filter(args):
     }
 
 
-@app.route("/profile")
-def profile():
+def _current_user(message):
+    """Return (user, None), or (None, a redirect to login) if not signed in."""
     user_id = session.get("user_id")
     if not user_id:
-        flash("Please sign in to view your profile.", "error")
-        return redirect(url_for("login"))
+        flash(message, "error")
+        return None, redirect(url_for("login"))
     user = get_user_by_id(user_id)
     if user is None:
         session.clear()
-        return redirect(url_for("login"))
+        return None, redirect(url_for("login"))
+    return user, None
 
+
+@app.route("/profile")
+def profile():
+    user, response = _current_user("Please sign in to view your profile.")
+    if response:
+        return response
+
+    user_id = user["id"]
     joined = user["created_at"]
     filters = _date_filter(request.args)
     date_from, date_to = filters["date_from"], filters["date_to"]
@@ -259,14 +275,93 @@ def profile():
 
 @app.route("/analytics")
 def analytics():
-    user_id = session.get("user_id")
-    if not user_id:
-        flash("Please sign in to view analytics.", "error")
-        return redirect(url_for("login"))
-    if get_user_by_id(user_id) is None:
-        session.clear()
-        return redirect(url_for("login"))
+    _, response = _current_user("Please sign in to view analytics.")
+    if response:
+        return response
     return render_template("analytics.html")
+
+
+def _parse_amount(value):
+    """Return a finite Decimal, or None if the text is not one."""
+    try:
+        amount = Decimal(value)
+    except InvalidOperation:
+        return None
+    return amount if amount.is_finite() else None
+
+
+def _decimal_places(number):
+    """Count decimal places, ignoring trailing zeros. Exact: nothing is rounded."""
+    _, digits, exponent = number.as_tuple()
+    text = "".join(map(str, digits))
+    return max(0, -(exponent + len(text) - len(text.rstrip("0"))))
+
+
+def _expense_error(amount, category, day, description):
+    """Return the first form error message, or None if the input is valid."""
+    number = _parse_amount(amount)
+    if number is None:
+        return "Enter an amount."
+    if number < MIN_AMOUNT or _decimal_places(number) > 2:
+        return (
+            f"Enter an amount of at least {format_inr(MIN_AMOUNT)}, "
+            "with no more than 2 decimal places."
+        )
+    if number > MAX_AMOUNT:
+        return f"Amount cannot be more than {format_inr(MAX_AMOUNT)}."
+    if category not in CATEGORIES:
+        return "Choose a category."
+    try:
+        parsed = _parse_date(day)
+    except ValueError:
+        parsed = None
+    if parsed is None:
+        return "Enter a valid date."
+    if parsed > date.today():
+        return "Date cannot be in the future."
+    if len(description) > MAX_DESCRIPTION:
+        return f"Description cannot be longer than {MAX_DESCRIPTION} characters."
+    return None
+
+
+@app.route("/expenses/add", methods=["GET", "POST"])
+def add_expense():
+    user, response = _current_user("Please sign in to add an expense.")
+    if response:
+        return response
+
+    today = date.today().isoformat()
+    values = {"amount": "", "category": "", "day": today, "description": ""}
+    status = 200
+    if request.method == "POST":
+        values = {
+            "amount": request.form.get("amount", "").strip(),
+            "category": request.form.get("category", ""),
+            "day": request.form.get("date", "").strip(),
+            "description": request.form.get("description", "").strip(),
+        }
+        error = _expense_error(**values)
+        if error is None:
+            create_expense(
+                user["id"],
+                float(_parse_amount(values["amount"])),
+                values["category"],
+                values["day"],
+                values["description"],
+            )
+            flash("Expense saved.", "success")
+            return redirect(url_for("profile"))
+        flash(error, "error")
+        status = 400
+
+    return render_template(
+        "add_expense.html",
+        categories=CATEGORIES,
+        today=today,
+        min_amount=MIN_AMOUNT,
+        max_description=MAX_DESCRIPTION,
+        **values,
+    ), status
 
 
 @app.route("/terms")
@@ -282,11 +377,6 @@ def privacy():
 # ------------------------------------------------------------------ #
 # Placeholder routes — implemented in later steps                     #
 # ------------------------------------------------------------------ #
-
-@app.route("/expenses/add")
-def add_expense():
-    return "Add expense — coming in Step 7"
-
 
 @app.route("/expenses/<int:id>/edit")
 def edit_expense(id):

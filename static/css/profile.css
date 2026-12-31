@@ -48,3 +48,5 @@
     .tx-table td:nth-child(3) { grid-area: category; justify-self: end; }
     .tx-table td:nth-child(4) { grid-area: amount; }
 }
+
+.profile-actions { display: flex; justify-content: flex-end; }
