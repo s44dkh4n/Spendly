@@ -102,7 +102,8 @@ pytest -s
 | `GET /logout` | Implemented — signs the user out, redirects to `/login` |
 | `GET /profile` | Implemented — renders `profile.html` for the signed-in user; optional `from` / `to` date filter |
 | `GET /analytics` | Implemented — renders the "coming soon" `analytics.html` for the signed-in user |
-| `GET /expenses/add` | Stub — Step 7 |
+| `GET /expenses/add` | Implemented — renders `add_expense.html` for the signed-in user |
+| `POST /expenses/add` | Implemented — saves the expense, redirects to `/profile` |
 | `GET /expenses/<id>/edit` | Stub — Step 8 |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |
 

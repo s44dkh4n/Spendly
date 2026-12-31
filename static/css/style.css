@@ -88,7 +88,7 @@ main { min-height: 70vh; padding: var(--space-6) var(--space-4); }
 /* forms */
 .form { display: grid; gap: var(--space-4); }
 .field { display: grid; gap: var(--space-1); }
-.field label, .field legend { font-weight: 600; font-size: var(--text-sm); }
+.field label, .field legend, .chips legend { font-weight: 600; font-size: var(--text-sm); }
 .field input, .field select, .field textarea { width: 100%; min-height: var(--control-height); padding: var(--space-2) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--text); font: inherit; }
 .field-hint { color: var(--text-muted); font-size: var(--text-xs); }
 .field-amount input { font-size: var(--text-xl); font-weight: 800; font-stretch: 118%; font-variant-numeric: tabular-nums; }
