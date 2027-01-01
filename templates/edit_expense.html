@@ -13,6 +13,7 @@
     {% include "_flashes.html" %}
 
     <form class="form card" method="post" action="{{ url_for('edit_expense', id=expense_id) }}">
+        {% include "_csrf.html" %}
         {% include "_expense_form.html" %}
 
         <div class="form-actions expense-actions">

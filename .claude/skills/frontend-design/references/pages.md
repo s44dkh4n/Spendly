@@ -23,7 +23,7 @@ Job: record a spend in a few seconds, one-handed. Use `.page .page-narrow`.
 After an error, keep everything the user typed. Edit is the same template, prefilled.
 
 ## Delete (`/expenses/<id>/delete`)
-A link must never delete. It opens a confirmation showing the exact expense (amount, category, date, description), with a `method="post"` form, a `.btn-danger` "Delete expense" and a "Keep it" link. The stub route is GET-only today, so wiring this needs GET for the page and POST for the action.
+A link must never delete. The route is POST only, and there is no confirmation page: each transaction row has a "Delete" button next to "Edit" that opens a `popover` over the page, asking "Are you sure you want to delete this expense?" with the amount, category, date and any description (focus starts on Cancel), then a `method="post"` form and a `.btn-danger` "Yes, delete it". "Cancel", Escape or a click outside keeps the expense.
 
 ## Sign in / register
 Job: get in. `.page .page-narrow` with a `.card`, fields as `.field`, a full-width button, and the switch link underneath. Add `autocomplete` (`name`, `email`, `current-password`, `new-password`). Keep the existing field names, flash messages and validation attributes; the routes and tests depend on them. No note panel or decoration.

@@ -145,4 +145,4 @@ def test_profile_links_each_listed_expense(auth_client, user_id):
     html = auth_client.get("/profile").get_data(as_text=True)
     for n, expense in enumerate(ids):
         assert f'href="{url(expense)}"' in html
-        assert f'aria-label="Edit Item {n}, 10 Mar 2024"' in html
+        assert f'aria-label="Edit Item {n}, ₹45, 10 Mar 2024"' in html
