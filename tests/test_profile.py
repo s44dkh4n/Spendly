@@ -60,15 +60,41 @@ def test_totals_cover_all_time(client):
     assert "width: 100.0%" in by_category and "width: 33.3" in by_category
 
 
-def test_recent_is_eight_newest(client):
+def test_recent_is_ten_newest_by_default(client):
     user_id = add_user()
-    for n in range(10):
+    for n in range(12):
         add_expense(user_id, 10, TODAY - timedelta(days=n), description=f"item-{n}")
     sign_in(client)
     html = profile_html(client)
-    positions = [html.index(f"item-{n}<") for n in range(8)]
+    positions = [html.index(f"item-{n}<") for n in range(10)]
     assert positions == sorted(positions)
-    assert "item-8" not in html and "item-9" not in html
+    assert "item-10<" not in html and "item-11<" not in html
+
+
+@pytest.mark.parametrize(
+    "query, shown",
+    [("?show=3", 3), ("?show=5", 5), ("?show=10", 10), ("?show=all", 12),
+     ("?show=7", 10), ("?show=-1", 10)],
+)
+def test_show_sets_how_many_are_listed(client, query, shown):
+    user_id = add_user()
+    for n in range(12):
+        add_expense(user_id, 10, TODAY - timedelta(days=n), description=f"item-{n}")
+    sign_in(client)
+    html = client.get(f"/profile{query}").get_data(as_text=True)
+    assert [n for n in range(12) if f"item-{n}<" in html] == list(range(shown))
+    assert '<p class="stat-value">12</p>' in html  # totals ignore the choice
+
+
+def test_show_and_date_filter_keep_each_other(client):
+    user_id = add_user()
+    add_expense(user_id, 10, TODAY)
+    sign_in(client)
+    day = TODAY.isoformat()
+    html = client.get(f"/profile?from={day}&to={day}&show=3").get_data(as_text=True)
+    assert f'href="/profile?from={day}&amp;to={day}&amp;show=5"' in html
+    assert '<input type="hidden" name="show" value="3">' in html
+    assert 'href="/profile?show=3"' in html  # "All time" keeps the choice
 
 
 def test_zero_amounts_do_not_crash(client):

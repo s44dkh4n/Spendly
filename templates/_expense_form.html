@@ -1,0 +1,28 @@
+        <div class="field field-amount">
+            <label for="amount">Amount</label>
+            <div class="field-prefixed">
+                <span aria-hidden="true">₹</span>
+                <input type="number" id="amount" name="amount" value="{{ amount }}"
+                       step="0.01" min="{{ min_amount }}" inputmode="decimal" required autofocus>
+            </div>
+        </div>
+
+        <fieldset class="chips">
+            <legend>Category</legend>
+            {% for name in categories %}
+            <label class="chip cat-{{ name | lower }}">
+                <input type="radio" name="category" value="{{ name }}" required{% if name == category %} checked{% endif %}>
+                <span>{{ name }}</span>
+            </label>
+            {% endfor %}
+        </fieldset>
+
+        <div class="field">
+            <label for="date">Date</label>
+            <input type="date" id="date" name="date" value="{{ day }}" max="{{ today }}" required>
+        </div>
+
+        <div class="field">
+            <label for="description">Description (optional)</label>
+            <input type="text" id="description" name="description" value="{{ description }}" maxlength="{{ max_description }}">
+        </div>

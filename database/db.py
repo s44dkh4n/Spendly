@@ -130,6 +130,36 @@ def create_expense(user_id, amount, category, day, description):
         conn.close()
 
 
+def get_expense(expense_id, user_id):
+    """Return the expense row if it belongs to this user, otherwise None."""
+    conn = get_db()
+    try:
+        return conn.execute(
+            "SELECT id, amount, category, date, description FROM expenses "
+            "WHERE id = ? AND user_id = ?",
+            (expense_id, user_id),
+        ).fetchone()
+    finally:
+        conn.close()
+
+
+def update_expense(expense_id, user_id, amount, category, day, description):
+    """Update this user's expense. Return True if a row changed.
+
+    A blank description is stored as NULL. The caller validates the values."""
+    conn = get_db()
+    try:
+        cursor = conn.execute(
+            "UPDATE expenses SET amount = ?, category = ?, date = ?, description = ? "
+            "WHERE id = ? AND user_id = ?",
+            (amount, category, day, description or None, expense_id, user_id),
+        )
+        conn.commit()
+        return cursor.rowcount == 1
+    finally:
+        conn.close()
+
+
 def get_category_totals(user_id, start=None, end=None):
     """Return category, total and count rows, largest total first.
 
@@ -149,7 +179,11 @@ def get_category_totals(user_id, start=None, end=None):
 
 
 def get_recent_expenses(user_id, limit=5, start=None, end=None):
-    """Return the user's newest expenses, within start and end if given."""
+    """Return the user's newest expenses, within start and end if given.
+
+    A limit of None returns all of them."""
+    if limit is None:
+        limit = -1  # SQLite: a negative LIMIT returns every row
     conn = get_db()
     try:
         return conn.execute(
