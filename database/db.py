@@ -34,8 +34,7 @@ def init_db():
     """Create all tables using CREATE TABLE IF NOT EXISTS."""
     conn = get_db()
     try:
-        conn.execute(
-            """
+        conn.execute("""
             CREATE TABLE IF NOT EXISTS users (
                 id            INTEGER PRIMARY KEY AUTOINCREMENT,
                 name          TEXT NOT NULL,
@@ -43,10 +42,8 @@ def init_db():
                 password_hash TEXT NOT NULL,
                 created_at    TEXT DEFAULT (datetime('now'))
             )
-            """
-        )
-        conn.execute(
-            """
+            """)
+        conn.execute("""
             CREATE TABLE IF NOT EXISTS expenses (
                 id          INTEGER PRIMARY KEY AUTOINCREMENT,
                 user_id     INTEGER NOT NULL REFERENCES users(id),
@@ -56,8 +53,7 @@ def init_db():
                 description TEXT,
                 created_at  TEXT DEFAULT (datetime('now'))
             )
-            """
-        )
+            """)
         conn.commit()
     finally:
         conn.close()
@@ -153,6 +149,20 @@ def update_expense(expense_id, user_id, amount, category, day, description):
             "UPDATE expenses SET amount = ?, category = ?, date = ?, description = ? "
             "WHERE id = ? AND user_id = ?",
             (amount, category, day, description or None, expense_id, user_id),
+        )
+        conn.commit()
+        return cursor.rowcount == 1
+    finally:
+        conn.close()
+
+
+def delete_expense(expense_id, user_id):
+    """Delete this user's expense. Return True if a row was deleted."""
+    conn = get_db()
+    try:
+        cursor = conn.execute(
+            "DELETE FROM expenses WHERE id = ? AND user_id = ?",
+            (expense_id, user_id),
         )
         conn.commit()
         return cursor.rowcount == 1

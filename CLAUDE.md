@@ -106,15 +106,17 @@ pytest -s
 | `POST /expenses/add` | Implemented — saves the expense, redirects to `/profile` |
 | `GET /expenses/<id>/edit` | Implemented — renders `edit_expense.html` for the expense's owner |
 | `POST /expenses/<id>/edit` | Implemented — updates the expense, redirects to `/profile` |
-| `GET /expenses/<id>/delete` | Stub — Step 8 |
+| `POST /expenses/<id>/delete` | Implemented — deletes the owner's expense, redirects to `/profile` |
 
 **Do not implement a stub route unless the active task explicitly targets that step.**
 
 ---
 
-## Deferred until all features are built
+## CSRF protection
 
-- **CSRF protection** — no form has a CSRF token yet. Once the remaining roadmap steps are done, add it to every form at once, as its own task (no new packages). Until then, `SESSION_COOKIE_SAMESITE = "Lax"` is the only protection. Delete must still be POST only when Step 8 is built.
+- Every POST form includes `{% include "_csrf.html" %}`; `app.py` rejects a POST without the session's token with a 400
+- Tests turn the check off with `CSRF_ENABLED = False`; `tests/test_csrf.py` turns it on
+- Delete must stay POST only
 
 ---
 

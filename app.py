@@ -32,6 +32,9 @@ from database.db import (
     update_expense,
 )
 
+# aliased: the route below is also called delete_expense
+from database.db import delete_expense as remove_expense
+
 # transactions listed on the profile page, chosen with ?show=
 SHOW_CHOICES = ("3", "5", "10", "all")
 DEFAULT_SHOW = "10"
@@ -46,6 +49,8 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 # Keeps the session cookie off form posts sent from other sites.
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+# Every POST must carry the session's token. Only tests turn this off.
+app.config["CSRF_ENABLED"] = True
 
 with app.app_context():
     init_db()
@@ -63,9 +68,34 @@ def format_inr(amount):
     return f"{sign}₹{grouped}" + ("" if paise == "00" else f".{paise}")
 
 
+def csrf_token():
+    """Return this session's CSRF token, creating it on first use."""
+    if "csrf_token" not in session:
+        session["csrf_token"] = secrets.token_urlsafe(32)
+    return session["csrf_token"]
+
+
+app.jinja_env.globals["csrf_token"] = csrf_token
+
+
+@app.before_request
+def check_csrf():
+    """Reject a POST whose token does not match the one in the session."""
+    # url_rule is None for a 404 or 405, which Flask reports itself
+    if not app.config["CSRF_ENABLED"] or request.url_rule is None:
+        return
+    if request.method != "POST":
+        return
+    expected = session.get("csrf_token", "").encode()
+    sent = request.form.get("csrf_token", "").encode()
+    if not expected or not secrets.compare_digest(sent, expected):
+        abort(400, "This form has expired. Go back, reload the page and try again.")
+
+
 # ------------------------------------------------------------------ #
 # Routes                                                              #
 # ------------------------------------------------------------------ #
+
 
 @app.route("/")
 def landing():
@@ -383,15 +413,18 @@ def _expense_form_values(form):
 
 def _render_expense_form(template, values, status, **context):
     """Render the add or edit form with the values to show in it."""
-    return render_template(
-        template,
-        categories=CATEGORIES,
-        today=date.today().isoformat(),
-        min_amount=MIN_AMOUNT,
-        max_description=MAX_DESCRIPTION,
-        **values,
-        **context,
-    ), status
+    return (
+        render_template(
+            template,
+            categories=CATEGORIES,
+            today=date.today().isoformat(),
+            min_amount=MIN_AMOUNT,
+            max_description=MAX_DESCRIPTION,
+            **values,
+            **context,
+        ),
+        status,
+    )
 
 
 @app.route("/expenses/add", methods=["GET", "POST"])
@@ -464,6 +497,17 @@ def edit_expense(id):
     return _render_expense_form("edit_expense.html", values, status, expense_id=id)
 
 
+@app.route(f"/expenses/<int(max={MAX_ID}):id>/delete", methods=["POST"])
+def delete_expense(id):
+    user, response = _current_user("Please sign in to delete an expense.")
+    if response:
+        return response
+    if not remove_expense(id, user["id"]):
+        abort(404)
+    flash("Expense deleted.", "success")
+    return redirect(url_for("profile"))
+
+
 @app.route("/terms")
 def terms():
     return render_template("terms.html")
@@ -472,15 +516,6 @@ def terms():
 @app.route("/privacy")
 def privacy():
     return render_template("privacy.html")
-
-
-# ------------------------------------------------------------------ #
-# Placeholder routes — implemented in later steps                     #
-# ------------------------------------------------------------------ #
-
-@app.route("/expenses/<int:id>/delete")
-def delete_expense(id):
-    return "Delete expense — coming in Step 8"
 
 
 if __name__ == "__main__":

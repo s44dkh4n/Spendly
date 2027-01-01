@@ -19,6 +19,8 @@ def app(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "test.db"))
     db.init_db()
     monkeypatch.setitem(flask_app.config, "TESTING", True)
+    # forms are posted without a token; test_csrf.py turns the check back on
+    monkeypatch.setitem(flask_app.config, "CSRF_ENABLED", False)
     return flask_app
 
 

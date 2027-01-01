@@ -68,6 +68,7 @@ def load_app(repo, tmp):
     import app as spendly
 
     spendly.app.config["TESTING"] = True
+    spendly.app.config["CSRF_ENABLED"] = False  # so --post works without a token
     return spendly.app
 
 
