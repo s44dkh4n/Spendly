@@ -134,7 +134,7 @@ def assert_shows(page, rows):
         totals[category] = totals.get(category, 0) + amount
     ranked = sorted(totals.items(), key=lambda item: (-item[1], item[0]))
     # same-day rows list the later insert first, so reverse before the stable sort
-    newest = sorted(reversed(rows), key=lambda row: row[1], reverse=True)[:8]
+    newest = sorted(reversed(rows), key=lambda row: row[1], reverse=True)[:10]
 
     total = format_inr(sum(totals.values()))
     assert page.stats == [total, str(len(rows)), ranked[0][0]], "Stat cards"
@@ -319,7 +319,7 @@ class TestRange:
 
 
 class TestCap:
-    def test_list_is_eight_newest_in_range_while_stats_cover_all(
+    def test_list_is_ten_newest_in_range_while_stats_cover_all(
         self, auth_client, user_id
     ):
         inside = [
@@ -334,7 +334,7 @@ class TestCap:
             auth_client, date_from="2024-03-01", date_to="2024-03-31"
         )
 
-        assert page.transactions == [f"in-{n:02d}" for n in range(12, 4, -1)]
+        assert page.transactions == [f"in-{n:02d}" for n in range(12, 2, -1)]
         assert page.stats == [format_inr(120), "12", "Food"]
         assert page.categories == [("Food", format_inr(120))]
 

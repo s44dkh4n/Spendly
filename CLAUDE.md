@@ -100,14 +100,21 @@ pytest -s
 | `GET /login` | Implemented — renders `login.html` |
 | `POST /login` | Implemented — signs the user in, redirects to `/profile` |
 | `GET /logout` | Implemented — signs the user out, redirects to `/login` |
-| `GET /profile` | Implemented — renders `profile.html` for the signed-in user; optional `from` / `to` date filter |
+| `GET /profile` | Implemented — renders `profile.html` for the signed-in user; optional `from` / `to` date filter and `show` (3, 5, 10 or all; default 10) |
 | `GET /analytics` | Implemented — renders the "coming soon" `analytics.html` for the signed-in user |
 | `GET /expenses/add` | Implemented — renders `add_expense.html` for the signed-in user |
 | `POST /expenses/add` | Implemented — saves the expense, redirects to `/profile` |
-| `GET /expenses/<id>/edit` | Stub — Step 8 |
-| `GET /expenses/<id>/delete` | Stub — Step 9 |
+| `GET /expenses/<id>/edit` | Implemented — renders `edit_expense.html` for the expense's owner |
+| `POST /expenses/<id>/edit` | Implemented — updates the expense, redirects to `/profile` |
+| `GET /expenses/<id>/delete` | Stub — Step 8 |
 
 **Do not implement a stub route unless the active task explicitly targets that step.**
+
+---
+
+## Deferred until all features are built
+
+- **CSRF protection** — no form has a CSRF token yet. Once the remaining roadmap steps are done, add it to every form at once, as its own task (no new packages). Until then, `SESSION_COOKIE_SAMESITE = "Lax"` is the only protection. Delete must still be POST only when Step 8 is built.
 
 ---
 

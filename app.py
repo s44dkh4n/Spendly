@@ -4,7 +4,16 @@ import secrets
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 
-from flask import Flask, flash, redirect, render_template, request, session, url_for
+from flask import (
+    Flask,
+    abort,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from werkzeug.security import check_password_hash
 
 from database.db import (
@@ -13,15 +22,20 @@ from database.db import (
     create_user,
     get_category_totals,
     get_db,  # noqa: F401  (used in later steps)
+    get_expense,
     get_recent_expenses,
     get_user_by_email,
     get_user_by_id,
     has_expenses,
     init_db,
     seed_db,
+    update_expense,
 )
 
-RECENT_LIMIT = 8  # transactions listed on the profile page
+# transactions listed on the profile page, chosen with ?show=
+SHOW_CHOICES = ("3", "5", "10", "all")
+DEFAULT_SHOW = "10"
+MAX_ID = 2**63 - 1  # the largest id SQLite can hold
 MIN_AMOUNT = Decimal("0.01")
 MAX_AMOUNT = Decimal("10000000")  # 1 crore
 MAX_DESCRIPTION = 200
@@ -163,6 +177,7 @@ def _ledger_entry(row):
     date_label = f"{day.day} {day:%b %Y}"  # %-d is not available on Windows
     description = (row["description"] or "").strip()
     return {
+        "id": row["id"],
         "amount": row["amount"],
         "css": _category_class(row["category"]),
         "title": description or row["category"],
@@ -223,6 +238,28 @@ def _presets(today, start, end):
     ]
 
 
+def _show_choice(args):
+    """Return the requested transaction count, or the default if not offered."""
+    show = args.get("show")
+    return show if show in SHOW_CHOICES else DEFAULT_SHOW
+
+
+def _show_options(show, date_from, date_to):
+    """Return the transaction count links, keeping the date filter."""
+    return [
+        {
+            "label": choice.capitalize(),
+            "args": {
+                "from": date_from,
+                "to": date_to,
+                "show": None if choice == DEFAULT_SHOW else choice,
+            },
+            "active": choice == show,
+        }
+        for choice in SHOW_CHOICES
+    ]
+
+
 def _date_filter(args):
     """Flash any input error and return the template's filter values."""
     start, end, error = _date_range(args)
@@ -256,9 +293,11 @@ def profile():
 
     user_id = user["id"]
     joined = user["created_at"]
+    show = _show_choice(request.args)
     filters = _date_filter(request.args)
     date_from, date_to = filters["date_from"], filters["date_to"]
-    recent = get_recent_expenses(user_id, RECENT_LIMIT, date_from, date_to)
+    limit = None if show == "all" else int(show)
+    recent = get_recent_expenses(user_id, limit, date_from, date_to)
 
     return render_template(
         "profile.html",
@@ -266,6 +305,9 @@ def profile():
         member_since=f"{datetime.fromisoformat(joined):%B %Y}" if joined else None,
         initials="".join(w[0] for w in user["name"].split()[:2]).upper() or "?",
         recent=[_ledger_entry(row) for row in recent],
+        # left out of links at the default, to keep URLs clean
+        show_arg=None if show == DEFAULT_SHOW else show,
+        show_options=_show_options(show, date_from, date_to),
         # tells an empty period apart from an account with no expenses at all
         has_expenses=has_expenses(user_id),
         **filters,
@@ -324,27 +366,54 @@ def _expense_error(amount, category, day, description):
     return None
 
 
+def _amount_to_store(text):
+    """Convert an already validated amount for the database."""
+    return float(_parse_amount(text))
+
+
+def _expense_form_values(form):
+    """Return the submitted expense fields, named as _expense_error expects."""
+    return {
+        "amount": form.get("amount", "").strip(),
+        "category": form.get("category", ""),
+        "day": form.get("date", "").strip(),
+        "description": form.get("description", "").strip(),
+    }
+
+
+def _render_expense_form(template, values, status, **context):
+    """Render the add or edit form with the values to show in it."""
+    return render_template(
+        template,
+        categories=CATEGORIES,
+        today=date.today().isoformat(),
+        min_amount=MIN_AMOUNT,
+        max_description=MAX_DESCRIPTION,
+        **values,
+        **context,
+    ), status
+
+
 @app.route("/expenses/add", methods=["GET", "POST"])
 def add_expense():
     user, response = _current_user("Please sign in to add an expense.")
     if response:
         return response
 
-    today = date.today().isoformat()
-    values = {"amount": "", "category": "", "day": today, "description": ""}
+    values = {
+        "amount": "",
+        "category": "",
+        "day": date.today().isoformat(),
+        "description": "",
+    }
     status = 200
     if request.method == "POST":
-        values = {
-            "amount": request.form.get("amount", "").strip(),
-            "category": request.form.get("category", ""),
-            "day": request.form.get("date", "").strip(),
-            "description": request.form.get("description", "").strip(),
-        }
+        values = _expense_form_values(request.form)
         error = _expense_error(**values)
         if error is None:
             create_expense(
                 user["id"],
-                float(_parse_amount(values["amount"])),
+                _amount_to_store(values["amount"]),
                 values["category"],
                 values["day"],
                 values["description"],
@@ -354,14 +423,45 @@ def add_expense():
         flash(error, "error")
         status = 400
 
-    return render_template(
-        "add_expense.html",
-        categories=CATEGORIES,
-        today=today,
-        min_amount=MIN_AMOUNT,
-        max_description=MAX_DESCRIPTION,
-        **values,
-    ), status
+    return _render_expense_form("add_expense.html", values, status)
+
+
+@app.route(f"/expenses/<int(max={MAX_ID}):id>/edit", methods=["GET", "POST"])
+def edit_expense(id):
+    user, response = _current_user("Please sign in to edit an expense.")
+    if response:
+        return response
+    expense = get_expense(id, user["id"])
+    if expense is None:
+        abort(404)
+
+    values = {
+        "amount": f"{expense['amount']:.2f}",
+        "category": expense["category"],
+        "day": expense["date"],
+        "description": expense["description"] or "",
+    }
+    status = 200
+    if request.method == "POST":
+        values = _expense_form_values(request.form)
+        error = _expense_error(**values)
+        if error is None:
+            updated = update_expense(
+                id,
+                user["id"],
+                _amount_to_store(values["amount"]),
+                values["category"],
+                values["day"],
+                values["description"],
+            )
+            if not updated:
+                abort(404)
+            flash("Expense updated.", "success")
+            return redirect(url_for("profile"))
+        flash(error, "error")
+        status = 400
+
+    return _render_expense_form("edit_expense.html", values, status, expense_id=id)
 
 
 @app.route("/terms")
@@ -378,14 +478,9 @@ def privacy():
 # Placeholder routes — implemented in later steps                     #
 # ------------------------------------------------------------------ #
 
-@app.route("/expenses/<int:id>/edit")
-def edit_expense(id):
-    return "Edit expense — coming in Step 8"
-
-
 @app.route("/expenses/<int:id>/delete")
 def delete_expense(id):
-    return "Delete expense — coming in Step 9"
+    return "Delete expense — coming in Step 8"
 
 
 if __name__ == "__main__":
